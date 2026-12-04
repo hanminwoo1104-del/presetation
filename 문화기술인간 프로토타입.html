@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문화기술인간 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE product proposal board, clean and exact like the reference image
+   IDEA a video app's watch page with four new features drawn in, plus a clickable guide
+   PICTURE the live phone; each guide card opens its feature on the phone
+   COLOUR white ground, near-black ink, video red #e5252a, pale pink #fdf0f1 for headers
+   TYPE Noto Sans KR 900 for titles, 400/500/700 for UI
+   LAYOUT laptop: guide grid left, phone right (sticky); phone: phone first, guide below */
+:root{color-scheme:light;--bg:#fff;--ink:#0f0f0f;--sub:#606060;--red:#e5252a;--pink:#fdf0f1;--pink2:#fbe3e5;--line:#e5e5e5;--chip:#f2f2f2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,44px) max(3vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(20px,3vw,48px);align-items:start}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:8px}
+.head .yt{font-weight:900;font-size:clamp(22px,2.6vw,30px);letter-spacing:-.03em}
+.head .bar{width:1px;height:28px;background:#bbb}
+.head h1{font-size:clamp(24px,3vw,36px);line-height:1.15;letter-spacing:-.02em;font-weight:900;margin:0}
+.pill{background:var(--pink2);color:var(--red);font-weight:700;border-radius:999px;padding:6px 16px;font-size:15px;white-space:nowrap}
+.lead{color:var(--sub);margin:4px 0 16px;font-size:15px;max-width:46em}
+.state{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;margin-bottom:16px}
+.dot{width:9px;height:9px;border-radius:50%;background:#bbb}
+.on .dot{background:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #f1d9db;display:flex;flex-direction:column}
+.ch{background:var(--pink);display:flex;align-items:center;gap:12px;padding:12px 14px}
+.num{width:38px;height:38px;border-radius:9px;background:var(--red);color:#fff;font-weight:900;font-size:20px;display:grid;place-items:center;flex:none}
+.ch h3{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.01em}
+.ch h3 small{display:block;font-size:14px;font-weight:700}
+.cb{padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cb p{margin:0;font-size:14.5px;color:#333}
+.cb .w{font-size:12.5px;color:var(--sub)}
+.go{margin-top:auto;align-self:flex-start;border:1px solid var(--red);color:var(--red);background:#fff;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:500;min-height:36px}
+.go:hover{background:var(--red);color:#fff}
+.extra{margin-top:14px;border-radius:16px;background:var(--pink);padding:14px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+.extra .t{border-left:4px solid var(--red);padding-left:12px}
+.extra .t b{display:block;font-size:20px;letter-spacing:-.02em}
+.extra .t span{font-size:13px;color:#444}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#fff;border-radius:12px;padding:8px}
+.ex button{display:grid;grid-template-columns:30px minmax(0,1fr);gap:2px 10px;text-align:left;border:0;background:none;padding:8px;border-radius:10px;min-height:44px}
+.ex button:hover{background:var(--pink)}
+.ex svg{grid-row:span 2;width:28px;height:28px;color:var(--red);stroke-width:1.7}
+.ex b{font-size:15px}
+.ex span{font-size:12.5px;color:#555;line-height:1.4}
+.note{font-size:13px;color:var(--sub);margin-top:14px}
+.reset{border:0;background:none;text-decoration:underline;color:var(--sub);font-size:13px;padding:0}
+/* phone */
+.phone{width:100%;max-width:380px;aspect-ratio:380/800;background:#111;border-radius:46px;padding:9px;position:sticky;top:16px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.scr{position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#fff;color:var(--ink);font-size:14px}
+.sb{position:absolute;top:0;left:0;right:0;height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:700;z-index:30;background:#fff}
+.view{position:absolute;top:40px;left:0;right:0;bottom:56px;display:none;overflow:auto;background:#fff}
+.view.act{display:block}
+/* watch */
+.player{position:relative;aspect-ratio:16/9;background:#000;overflow:visible}
+.player .art{position:absolute;inset:0;overflow:hidden}
+.player .art svg{width:100%;height:100%;display:block}
+.pc{position:absolute;left:0;right:0;bottom:0;padding:0 10px 6px;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff}
+.prg{height:3px;background:rgba(255,255,255,.35);border-radius:2px;margin-bottom:6px;position:relative}
+.prg i{position:absolute;left:0;top:0;bottom:0;width:8%;background:var(--red);border-radius:2px}
+.prg i::after{content:"";position:absolute;right:-5px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--red)}
+.pr{display:flex;align-items:center;gap:10px;font-size:11px}
+.pr svg.i{width:18px;height:18px;stroke:#fff}
+.pr .sp{flex:1}
+.pbtn{border:0;background:none;padding:0;display:grid;place-items:center;width:28px;height:28px}
+.pnav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.pnav svg.i{stroke:#fff;width:20px;height:20px}
+#prevB{left:8px}#nextB{left:52px}
+.emo{position:absolute;right:6px;top:8px;background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.25);padding:4px;display:none;flex-direction:column;gap:2px;z-index:4}
+.mode .emo{display:flex}
+.emo button{display:flex;align-items:center;gap:6px;border:0;background:none;border-radius:10px;padding:5px 8px 5px 6px;font-size:12px;font-weight:500;white-space:nowrap;min-height:32px}
+.emo button svg.i{width:18px;height:18px;color:#555}
+.emo button.sel{background:#ece9ff;color:#3b2bb5}
+.emo button.sel svg.i{color:#3b2bb5}
+.emo.pulse{animation:pl 1.3s ease 2}
+@keyframes pl{50%{box-shadow:0 0 0 8px rgba(229,37,42,.3)}}
+.info{padding:10px 12px 4px}
+.mchip{display:none;font-size:11px;font-weight:700;color:var(--red);background:var(--pink);border-radius:999px;padding:2px 9px;margin-bottom:6px}
+.mode .mchip{display:inline-block}
+.tr{display:flex;gap:6px;align-items:flex-start}
+.tr h2{flex:1;font-size:17px;line-height:1.35;margin:0;font-weight:700}
+.meta{font-size:12px;color:var(--sub);margin-top:4px}
+.ib{width:36px;height:36px;border:0;background:none;display:grid;place-items:center;border-radius:50%;padding:0;flex:none}
+.ib:hover{background:var(--chip)}
+.chn{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.av{width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none}
+.av svg{width:100%;height:100%;display:block}
+.chn b{font-size:14px;display:block}
+.chn span{font-size:11px;color:var(--sub)}
+.chn .x{flex:1}
+.sub{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px}
+.acts .mx{display:none;border:0;background:var(--pink2);color:var(--red);font-weight:700}
+.mode .acts .mx{display:flex}
+.acts .mx.on{background:var(--ink);color:#fff}
+.acts .mx.pulse{animation:pl 1.3s ease 2}
+.acts span,.acts button{display:flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:500;white-space:nowrap}
+.acts svg.i{width:18px;height:18px}
+.upn{border-top:6px solid #f5f5f5;padding:10px 12px}
+.upn h4{margin:0 0 8px;font-size:14px}
+.up{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;width:100%;border:0;background:none;text-align:left;padding:4px 0 10px}
+.th{position:relative;aspect-ratio:16/9;border-radius:10px;overflow:hidden}
+.th svg{width:100%;height:100%;display:block}
+.dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;font-weight:700;border-radius:4px;padding:0 4px}
+.up b{font-size:13px;font-weight:500;line-height:1.35;display:block}
+.up span{font-size:11px;color:var(--sub)}
+/* break */
+.brk{position:absolute;top:40px;left:0;right:0;bottom:56px;background:#fff;z-index:8;display:none;flex-direction:column;justify-content:center;padding:20px 18px}
+.brk.show{display:flex}
+.bc{background:#fbf4f5;border-radius:18px;padding:22px 16px;text-align:center}
+.bic{position:relative;width:76px;height:54px;margin:0 auto 14px;border-radius:14px;background:var(--red);display:grid;place-items:center}
+.bic svg.i{stroke:#fff;width:28px;height:28px}
+.bic .sp1,.bic .sp2{position:absolute;color:#f5b400;font-size:16px;line-height:1}
+.bic .sp1{right:-18px;top:-12px}.bic .sp2{left:-20px;bottom:-4px;font-size:12px}
+.bc h2{font-size:19px;line-height:1.4;margin:0 0 6px;letter-spacing:-.02em}
+.bc p{margin:0;font-size:13px;color:#444}
+.chain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.chain .th{border-radius:8px}
+.chain i{position:absolute;left:5px;bottom:4px;font-size:10px;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.bbs{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;margin-top:14px}
+.bb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:12px;border:1.5px solid #333;background:#fff;font-weight:700;font-size:14px;padding:0 8px}
+.bb.red{background:var(--red);border-color:var(--red);color:#fff}
+.bb svg.i{width:18px;height:18px}
+/* sheet */
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4);z-index:40;display:none}
+.dim.show{display:block}
+.sheet{position:absolute;left:8px;right:8px;bottom:8px;background:#fff;border-radius:18px;padding:8px 8px 10px;z-index:41;transform:translateY(110%);transition:transform .26s ease;max-height:84%;overflow:auto}
+.sheet.show{transform:none}
+.grab{width:36px;height:4px;border-radius:2px;background:#ccc;margin:2px auto 8px}
+.mi{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:10px 12px;font-size:14.5px;text-align:left;min-height:46px;border-radius:10px}
+.mi:hover{background:var(--chip)}
+.mi.hl{background:var(--pink2)}
+.mi.hl .sp{flex:1}
+.why{border:1.5px solid var(--red);border-radius:14px;padding:12px 14px;margin:2px 2px 4px}
+.wh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.wh .sp{flex:1}
+.wb{display:flex;gap:12px;padding-top:12px;align-items:flex-start}
+.wb .q{font-size:14.5px;font-weight:500;line-height:1.5}
+.wb .s{font-size:12.5px;color:var(--sub);margin-top:6px}
+.ref{display:flex;gap:10px;align-items:center;margin-top:12px;padding:8px;background:#fafafa;border-radius:10px}
+.ref .th{width:84px;flex:none;border-radius:6px}
+.ref .r{font-size:12px;color:var(--sub)}
+.ref .r b{display:block;font-size:13px;color:var(--ink);font-weight:500}
+.okb{display:block;width:100%;min-height:44px;border:0;border-radius:999px;background:var(--chip);font-weight:700;margin-top:10px}
+.intro{padding:6px 8px 4px}
+.intro h3{font-size:18px;margin:2px 0 4px}
+.intro p{margin:0;color:var(--sub);font-size:13px}
+.intro ol{margin:12px 0 14px;padding:0;list-style:none;display:grid;gap:10px}
+.intro li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:13px;color:#444}
+.intro li b{display:block;color:var(--ink);font-size:14px}
+.intro .n{width:24px;height:24px;border-radius:6px;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.redb{display:block;width:100%;min-height:46px;border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700}
+/* pages */
+.pg{padding:6px 14px 18px}
+.ph{display:flex;align-items:center;gap:6px;margin:0 -6px 8px;min-height:48px}
+.ph b{flex:1;font-size:18px}
+.lbl{font-size:15px;font-weight:700;margin:14px 0 10px;display:flex;align-items:center;gap:6px}
+.lbl svg.i{width:18px;height:18px;color:var(--sub)}
+.pins{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pin{position:relative;flex:0 0 96px;height:108px;border-radius:10px;overflow:hidden}
+.pin svg.art{width:100%;height:100%;display:block}
+.pin .dur{left:5px;right:auto}
+.pin .x{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pin .x svg.i{width:15px;height:15px;color:#4b3bd1}
+.pin .pt{position:absolute;left:6px;right:6px;top:36px;font-size:11px;line-height:1.3;color:#fff;text-shadow:0 1px 3px #000}
+.add{flex:0 0 64px;height:108px;border-radius:10px;border:0;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;padding:5px 10px;border-radius:8px;background:var(--chip)}
+.chip.m{background:var(--pink2);color:var(--red);font-weight:500}
+.box{font-size:13px;color:#555;background:#fafafa;border:1px solid #eee;border-radius:12px;padding:12px}
+.log{display:grid;gap:6px;font-size:12px;color:#555}
+.log div{background:#fafafa;border:1px solid #eee;border-radius:10px;padding:9px 11px}
+.log b{color:var(--ink)}
+.row{display:flex;align-items:center;gap:14px;padding:10px 2px;min-height:52px;width:100%;border:0;background:none;text-align:left}
+.row .tx{flex:1}
+.row .tx b{display:block;font-weight:500;font-size:14.5px}
+.row .tx span{display:block;font-size:12px;color:var(--sub)}
+.row.ft{background:var(--pink);border-radius:12px;padding:10px;margin:4px -8px;width:calc(100% + 16px)}
+.new{display:inline-block;font-size:10.5px;background:var(--red);color:#fff;border-radius:4px;padding:0 5px;margin-left:6px;font-weight:700;vertical-align:2px}
+.tg{width:46px;height:28px;border-radius:14px;border:0;background:#ccc;position:relative;flex:none;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tg[aria-checked=true]{background:var(--red)}
+.tg[aria-checked=true]::after{left:21px}
+.tg.hint{animation:pl 1.3s ease 2}
+.me{display:flex;align-items:center;gap:12px;padding:6px 0 12px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.me .big{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#b9a8ff,#6b55d9);color:#fff;display:grid;place-items:center;font-weight:700;font-size:22px}
+.me b{font-size:18px;display:block}
+.me span{font-size:12px;color:var(--sub)}
+.sec{border-top:6px solid #f5f5f5;margin:14px -14px 0;padding:4px 14px 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--chip);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;border-radius:8px;min-height:38px;font-size:13px;font-weight:500}
+.seg button.a{background:#fff;color:var(--red);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.hint2{font-size:12px;color:var(--sub);margin-top:6px}
+.kw{display:flex;gap:6px}
+.kw input{flex:1;font-size:16px;border:1px solid #ccc;border-radius:10px;padding:8px 10px;min-height:42px}
+.kw button{border:0;background:var(--ink);color:#fff;border-radius:10px;padding:0 14px;font-weight:700}
+.chip button{border:0;background:none;padding:0 0 0 4px;font-size:13px}
+.bars{display:grid;gap:7px;font-size:12px}
+.bars div{display:grid;grid-template-columns:76px minmax(0,1fr) 28px;align-items:center;gap:8px}
+.bars i{display:block;height:10px;border-radius:5px;background:var(--red)}
+.bars i.g{background:#bbb}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+select{font-size:16px;border:1px solid #ccc;border-radius:10px;padding:6px 8px;min-height:40px;background:#fff}
+/* nav */
+.nav{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);z-index:20}
+.nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px}
+.nav svg.i{width:23px;height:23px}
+.nav .plus svg.i{width:34px;height:34px;stroke-width:1.3}
+.nav button.act{font-weight:700}
+.nav button.act svg.i{stroke-width:2.4}
+.mini{width:23px;height:23px;border-radius:50%;background:linear-gradient(135deg,#b9a8ff,#6b55d9)}
+.toast{position:absolute;left:12px;right:12px;bottom:66px;background:#212121;color:#fff;border-radius:10px;padding:11px 14px;font-size:13px;z-index:60;opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.shortc{margin-top:14px;border-radius:16px;background:var(--pink);padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.shortc .t{flex:1 1 260px;border-left:4px solid var(--red);padding-left:12px}
+.shortc b{display:block;font-size:18px;letter-spacing:-.02em}
+.shortc span{font-size:13.5px;color:#444}
+.shortc .go{margin:0;background:#fff}
+.dark .sb{background:#000;color:#fff}
+.nav{color:var(--ink)}
+.dark .nav{background:#0f0f0f;border-top-color:#222;color:#fff}
+.sv{background:#000;color:#fff;overflow:hidden}
+.sh-art,.sh-shade{position:absolute;inset:0}
+.sh-art svg{width:100%;height:100%;display:block}
+.sh-shade{background:linear-gradient(180deg,rgba(0,0,0,.3) 0,transparent 20%,transparent 55%,rgba(0,0,0,.75) 100%)}
+.sh-top{position:absolute;top:10px;left:12px;right:12px;display:flex;align-items:center;gap:8px;z-index:3}
+.sh-top b{font-size:18px}
+.mc2{display:none;font-size:11px;font-weight:700;background:var(--red);color:#fff;border-radius:999px;padding:2px 9px}
+.mode .mc2{display:inline-block}
+.sh-nav{position:absolute;right:12px;top:52px;display:flex;flex-direction:column;gap:8px;z-index:3}
+.sh-nav button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.sh-nav svg.i{stroke:#fff;width:18px;height:18px}
+.sh-rail{position:absolute;right:6px;bottom:14px;display:flex;flex-direction:column;gap:10px;align-items:center;z-index:3}
+.sb2{width:58px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#fff;padding:0}
+.sb2 .c{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.sb2 svg.i{stroke:#fff;width:24px;height:24px}
+.sb2.mx{display:none}
+.mode .sb2.mx{display:flex}
+.sb2.mx .c{background:var(--red)}
+.sb2.on .c{background:#fff}
+.sb2.on svg.i{stroke:var(--ink)}
+.sb2.pulse .c{animation:pl 1.3s ease 2}
+.sh-cap{position:absolute;left:12px;right:74px;bottom:18px;z-index:3}
+.sh-cap .u{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-bottom:6px}
+.sh-cap .u .av{width:28px;height:28px}
+.sh-cap .sub{padding:5px 12px;font-size:12px;background:#fff;color:var(--ink)}
+.sh-cap .t{font-size:14px;line-height:1.4}
+.sh-cap .tag{display:inline-block;margin-top:6px;font-size:11px;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 9px}
+@media(max-width:1000px){.cards{grid-template-columns:minmax(0,1fr)}.extra{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{position:relative;top:0;margin:0 auto}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.guide{order:1}}
+@media(max-width:600px){.cards,.ex{grid-template-columns:minmax(0,1fr)}.head .bar{display:none}}
+@media(max-width:420px){.phone{padding:6px;border-radius:38px}.scr{border-radius:32px}.up{grid-template-columns:120px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.sheet,.toast,.tg::after{transition:none}.emo.pulse,.tg.hint{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="guide">
+<div class="head"><span class="yt">YouTube</span><span class="bar"></span><h1>개인화 추천 고도화 기능 제안</h1><span class="pill">UI/UX 개선안</span></div>
+<p class="lead">시크릿 모드처럼 ‘나’ 탭에서 켜는 감정 반영 모드입니다. 켜면 아래 네 가지 기능이 시청 화면에 나타납니다. 카드의 버튼을 누르면 오른쪽 화면에서 해당 기능이 바로 열립니다.</p>
+<div class="state" id="state"><span class="dot"></span>감정 반영 모드: <b id="stTxt">꺼짐</b></div>
+<div class="cards">
+<div class="card"><div class="ch"><span class="num">1</span><h3>내 워크스페이스<small>(추천 기준 영상 고정)</small></h3></div><div class="cb"><p>원하는 영상을 고정해 나만의 추천 기준을 설정하고, 언제든 추가·해제할 수 있어요.</p><span class="w">위치: 나 → 내 워크스페이스 · 고정은 영상 아래 버튼 줄</span><button class="go" data-go="1">워크스페이스 열기</button></div></div>
+<div class="card"><div class="ch"><span class="num">2</span><h3>세분화된 감정 체크 버튼</h3></div><div class="cb"><p>영상 시청 후 느낀 감정을 선택해요. ‘부담됐어요’, ‘불편했어요’로 표시한 영상은 오래 봤더라도 추천 강화에 반영되지 않아요.</p><span class="w">위치: 영상 아래 버튼 줄(오프라인 저장 옆)</span><button class="go" data-go="2">감정 버튼 보기</button></div></div>
+<div class="card"><div class="ch"><span class="num">3</span><h3>추천 이유 확인</h3></div><div class="cb"><p>영상의 더보기 메뉴에서 ‘왜 이 영상이 추천됐나요?’를 눌러 추천 배경을 확인할 수 있어요.</p><span class="w">위치: 영상의 더보기(⋮) 메뉴</span><button class="go" data-go="3">추천 이유 보기</button></div></div>
+<div class="card"><div class="ch"><span class="num">4</span><h3>반복 추천 브레이크<small>(환기 카드)</small></h3></div><div class="cb"><p>비슷한 주제나 분위기의 영상이 3개 연속으로 나오면, 환기 카드를 통해 다른 방향을 선택할 수 있어요.</p><span class="w">위치: 영상과 영상 사이</span><button class="go" data-go="4">환기 카드 보기</button></div></div>
+</div>
+<div class="shortc"><div class="t"><b>Shorts에서도 똑같이</b><span>하단 Shorts 탭의 세로 영상에서도 네 가지 기능을 모두 쓸 수 있어요. 고정 · 감정 버튼은 오른쪽 버튼 줄, 추천 이유는 ⋮ 메뉴, 환기 카드는 Shorts 사이에 나타나요.</span></div><button class="go" data-go="sh">Shorts 열기</button></div>
+<p class="note">수업 발표용 컨셉 시안이며, 영상·채널 정보는 예시입니다. 롱폼은 영상 위 ◀ ▶ 버튼이나 다음 동영상 목록, Shorts는 ▲▼ 버튼·스와이프로 넘기며, 키보드 ↑↓도 됩니다. <button class="reset" id="reset">처음 상태로 되돌리기</button></p>
+</section>
+
+<div class="phone"><div class="scr" id="scr">
+<div class="sb"><span>9:41</span><span>▂▄▆ 100%</span></div>
+
+<div class="view act" id="vWatch">
+<div class="player">
+<div class="art" id="art"></div>
+<button class="pnav" id="prevB" aria-label="이전 영상"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+<button class="pnav" id="nextB" aria-label="다음 영상"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+<div class="pc"><div class="prg"><i></i></div><div class="pr"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="#fff"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9c1.3 1.6 1.3 4.4 0 6"/></svg><span id="time">0:00 / 8:11</span><span class="sp"></span><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M10 10.5a2 2 0 100 3M16 10.5a2 2 0 100 3"/></svg><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></div></div>
+</div>
+<div class="info"><span class="mchip">감정 반영 모드 사용 중</span><div class="tr"><h2 id="ttl"></h2><button class="ib" id="moreB" aria-label="더보기"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="18.5" r="1.2" fill="currentColor"/></svg></button></div><div class="meta" id="meta"></div></div>
+<div class="chn"><span class="av" id="cav"></span><div class="x"><b id="cname"></b><span id="csub"></span></div><button class="sub">구독</button></div>
+<div class="acts"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.8 10H19a2 2 0 012 2.3l-1.2 6A2 2 0 0117.8 20H7"/></svg><b id="likes" style="font-weight:500"></b></span><span><svg class="i" viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4c-5 0-8 1.5-10 5 .5-6 3.5-10 10-11z"/></svg>공유</span><span><svg class="i" viewBox="0 0 24 24"><path d="M4 6h12M4 11h12M4 16h7M17 14v6M14 17h6"/></svg>저장</span><span><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>오프라인 저장</span><button class="mx" id="pinC"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-3 1-3.5 3.5-.5 4-3.5-3.5L5 19l4.5-5.1L6 10.5l4-.5L13.5 6.5z"/></svg><span id="pinL" style="all:unset">추천 기준 고정</span></button><button class="mx" id="emoC"><svg class="i" viewBox="0 0 24 24" id="emoI"></svg><span id="emoL" style="all:unset">감정 체크</span></button></div>
+<div class="upn"><h4>다음 동영상</h4><div id="upn"></div></div>
+</div>
+
+<div class="view sv" id="vShorts">
+<div class="sh-art" id="shArt"></div><div class="sh-shade"></div>
+<div class="sh-top"><b>Shorts</b><span class="mc2">감정 반영 모드</span></div>
+<div class="sh-nav"><button id="shUp" aria-label="이전 Shorts"><svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button><button id="shDn" aria-label="다음 Shorts"><svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>
+<div class="sh-rail">
+<button class="sb2" id="shLike"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.8 10H19a2 2 0 012 2.3l-1.2 6A2 2 0 0117.8 20H7"/></svg></span><span id="shLikes"></span></button>
+<button class="sb2"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M5 18l1.2-3.2A7 7 0 1112 19a7 7 0 01-3.5-.9z"/></svg></span><span>댓글</span></button>
+<button class="sb2"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M14 5l7 7-7 7v-4c-5 0-8 1.5-10 5 .5-6 3.5-10 10-11z"/></svg></span><span>공유</span></button>
+<button class="sb2 mx" id="shPin"><span class="c"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 3.5l6 6-3 1-3.5 3.5-.5 4-3.5-3.5L5 19l4.5-5.1L6 10.5l4-.5L13.5 6.5z"/></svg></span><span id="shPinL">고정</span></button>
+<button class="sb2 mx" id="shEmo"><span class="c"><svg class="i" viewBox="0 0 24 24" id="shEmoI"></svg></span><span id="shEmoL">감정 체크</span></button>
+<button class="sb2" id="shMore"><span class="c"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.2" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff"/><circle cx="12" cy="18.5" r="1.2" fill="#fff"/></svg></span><span></span></button>
+</div>
+<div class="sh-cap" id="shCap"></div>
+</div>
+<div class="view" id="vMe"><div class="pg" id="me"></div></div>
+<div class="view" id="vWs"><div class="pg" id="ws"></div></div>
+<div class="view" id="vOpt"><div class="pg" id="opt"></div></div>
+
+<div class="brk" id="brk"><div class="bc">
+<div class="bic"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.8C15 8.2 16 7 17 7h3M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg><span class="sp1">✦</span><span class="sp2">✦</span></div>
+<h2>비슷한 분위기의 영상이<br>계속 이어지고 있어요!</h2>
+<p id="brkP">잠시 다른 분위기의 영상은 어떠신가요?</p>
+<div class="chain" id="chain"></div>
+</div>
+<div class="bbs"><button class="bb" id="keep"><svg class="i" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>그대로 보기</button><button class="bb red" id="swap"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.9-3.6M14 9.8C15 8.2 16 7 17 7h3M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg>다른 분위기 보기</button></div>
+</div>
+
+<nav class="nav">
+<button class="act" data-tab="vWatch"><svg class="i" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5v9h-5.5v-5.5h-5V20H4z"/></svg>홈</button>
+<button data-tab="vShorts"><svg class="i" viewBox="0 0 24 24"><path d="M14.5 3.5l-7 4a3.2 3.2 0 003 5.6l-2 1.1a3.2 3.2 0 003 5.6l7-4a3.2 3.2 0 00-3-5.6l2-1.1a3.2 3.2 0 00-3-5.6z"/><path d="M10.5 10v4l3.5-2z"/></svg>Shorts</button>
+<button data-tab="x" class="plus" aria-label="만들기"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></button>
+<button data-tab="x"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M6 5h12M8 2.5h8M10.5 11v6l4.5-3z"/></svg>구독</button>
+<button data-tab="vMe"><span class="mini"></span>나</button>
+</nav>
+
+<div class="dim" id="dim"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetIn"></div></div>
+<div class="toast" id="toast"></div>
+</div></div>
+</main>
+
+<script>
+{
+const V={
+ a:{ch:'느린 산책',t:'제주 바다 산책 브이로그 | 파도 소리와 함께 걷기',mood:'calm',topic:'산책 브이로그',c:['#e28a4f','#3d4f73'],k:'sun',d:'8:11',vw:'42만회',ago:'3일 전',sbs:'12.4만'},
+ b:{ch:'공부하는 조',t:'명문대생의 하루 16시간 공부 루틴',mood:'cmp',topic:'공부 루틴',c:['#2c2c3a','#8a8aa0'],k:'desk',d:'14:02',vw:'128만회',ago:'1주 전',sbs:'48만'},
+ c:{ch:'머니리',t:'25살에 자산 1억 만든 사람들의 공통점',mood:'cmp',topic:'재테크',c:['#1e3a2f','#6fae8c'],k:'chart',d:'11:47',vw:'96만회',ago:'5일 전',sbs:'31만'},
+ d:{ch:'갓생연구소',t:'새벽 5시 기상, 이게 진짜 갓생입니다',mood:'cmp',topic:'자기계발',c:['#3a2418','#c48a5c'],k:'sun',d:'9:30',vw:'74만회',ago:'2주 전',sbs:'22만'},
+ e:{ch:'룸투어',t:'20대 직장인 오피스텔 랜선 집들이',mood:'cmp',topic:'인테리어',c:['#3d3a35','#b8ad9c'],k:'desk',d:'12:15',vw:'53만회',ago:'4일 전',sbs:'9.8만'},
+ f:{ch:'집밥연구',t:'자취 10년차 10분 된장찌개',mood:'calm',topic:'요리',c:['#7a3d1e','#e0b07a'],k:'bowl',d:'6:40',vw:'21만회',ago:'6일 전',sbs:'7.1만'},
+ g:{ch:'나비네',t:'퇴근하면 현관에서 기다리는 고양이',mood:'warm',topic:'반려동물',c:['#5a4a3a','#e6c9a0'],k:'cat',d:'4:58',vw:'88만회',ago:'2일 전',sbs:'35만'},
+ h:{ch:'바다소리',t:'바다 소리 10분, 눈 감고 들어 보세요',mood:'calm',topic:'자연',c:['#12304a','#5fa3c8'],k:'wave',d:'10:02',vw:'17만회',ago:'1개월 전',sbs:'5.2만'},
+ sa:{ch:'고양이나비',t:'고양이가 박스를 발견했을 때',mood:'warm',topic:'반려동물',c:['#6a5440','#ead2ad'],k:'cat',d:'0:28',vw:'310만회'},
+ sb:{ch:'공부하는 조',t:'시험 2주 전 하루 14시간 루틴',mood:'cmp',topic:'공부 루틴',c:['#25253a','#7e7ea0'],k:'desk',d:'0:45',vw:'180만회'},
+ sc:{ch:'머니리',t:'월급 250으로 1년에 2천 모으기',mood:'cmp',topic:'재테크',c:['#173326','#5fa07c'],k:'chart',d:'0:52',vw:'240만회'},
+ sd:{ch:'바디로그',t:'3개월 만에 달라진 내 몸 비교',mood:'cmp',topic:'운동',c:['#3b2a22','#b8876a'],k:'sun',d:'0:39',vw:'420만회'},
+ se:{ch:'룸투어',t:'명품 언박싱 한 번에 몰아보기',mood:'cmp',topic:'쇼핑',c:['#33302c','#b7aa96'],k:'desk',d:'0:58',vw:'150만회'},
+ sf:{ch:'집밥연구',t:'1분 계란말이',mood:'calm',topic:'요리',c:['#7a4a1e','#ecc27f'],k:'bowl',d:'0:41',vw:'95만회'},
+ sg:{ch:'바다소리',t:'새벽 바다 파도 30초',mood:'calm',topic:'자연',c:['#0f2c46','#5aa0c8'],k:'wave',d:'0:30',vw:'60만회'},
+ sh:{ch:'숲길',t:'비 오는 숲길 걷기',mood:'calm',topic:'산책 브이로그',c:['#244a22','#9cc47a'],k:'hill',d:'0:35',vw:'48만회'},
+ p1:{t:'노을 지는 바닷가 산책',mood:'calm',topic:'산책 브이로그',c:['#e9925a','#4a5678'],k:'sun',d:'8:11'},
+ p2:{t:'창가에서 하는 조용한 작업',mood:'calm',topic:'작업 브이로그',c:['#9fb7c9','#e8e1d2'],k:'desk',d:'5:24'},
+ p3:{t:'숲길 걷기 1시간',mood:'calm',topic:'자연',c:['#2f5a2a','#a7c97a'],k:'hill',d:'10:02'},
+ q1:{t:'혼밥 집밥 레시피',mood:'calm',topic:'요리',c:['#6e3a20','#d9a46c'],k:'bowl',d:'7:03'}
+};
+const MOOD={calm:'잔잔한',cmp:'남과 비교하는',warm:'따뜻한'};
+const EMO=[['즐거웠어요','<circle cx="12" cy="12" r="8.5"/><path d="M8.5 13.5c1.8 2.2 5.2 2.2 7 0M9.5 9.8h0M14.5 9.8h0"/>'],['그저 그랬어요','<circle cx="12" cy="12" r="8.5"/><path d="M9 14.5h6M9.5 9.8h0M14.5 9.8h0"/>'],['부담됐어요','<circle cx="12" cy="12" r="8.5"/><path d="M9 15c1-1 2-1 3 0s2 1 3 0M9.5 9.8h0M14.5 9.8h0"/>'],['불편했어요','<circle cx="12" cy="12" r="8.5"/><path d="M8.5 15.5c1.8-2.2 5.2-2.2 7 0M9.5 9.8h0M14.5 9.8h0"/>']];
+const BASE=['a','b','c','d','e','f','g','h'];
+const SBASE=['sa','sb','sc','sd','se','sf','sg','sh'];
+const fd=(f,s0)=>({feed:f.slice(),i:0,seen:[s0],brkDone:false,swapped:false});
+const MAXP=5;
+const init=()=>({mode:false,L:fd(BASE,'a'),Sh:fd(SBASE,'sa'),act:'L',pins:['p1','p2','p3'],emo:{},brkOn:false,sens:1,block:[],rest:false,restInt:'1시간'});
+let S=init();
+const $=id=>document.getElementById(id);
+const esc=x=>String(x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ic=(d,st)=>'<svg class="i" viewBox="0 0 24 24"'+(st?' style="'+st+'"':'')+'>'+d+'</svg>';
+const IC={back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',pin:'<path d="M14.5 3.5l6 6-3 1-3.5 3.5-.5 4-3.5-3.5L5 19l4.5-5.1L6 10.5l4-.5L13.5 6.5z"/>',plus:'<path d="M12 5v14M5 12h14"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.8 9.5a2.3 2.3 0 114 1.5c-.8.7-1.8 1.1-1.8 2.3M12 16.5h0"/>',info:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h0"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',list:'<path d="M4 6h12M4 11h12M4 16h7M17 14v6M14 17h6"/>',share:'<path d="M14 5l7 7-7 7v-4c-5 0-8 1.5-10 5 .5-6 3.5-10 10-11z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',chev:'<path d="M9 6l6 6-6 6"/>',clap:'<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M3.5 9l1-4 16 0-1 4M8 5l-1.5 4M13 5l-1.5 4M18 5l-1.5 4"/>',hist:'<path d="M4 12a8 8 0 102.3-5.6M4 4v4h4M12 8v4l3 2"/>',incog:'<path d="M3 11h18M6 11l2-6h8l2 6"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 16h2"/>',heart:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 13.5c1.8 2.2 5.2 2.2 7 0M9.5 9.8h0M14.5 9.8h0"/>',bell:'<path d="M6 10a6 6 0 0112 0v4l2 3H4l2-3z"/><path d="M10 20h4"/>',flag:'<path d="M6 21V4h11l-2 4 2 4H6"/>'};
+
+function art(id,land){
+ const v=V[id],g='g'+id+(land||'');
+ const sh={
+  hill:'<path d="M0 470 Q120 400 220 440 T400 420 V800 H0z" fill="#1d3a1a" opacity=".55"/><path d="M0 540 Q160 490 400 530 V800 H0z" fill="#10230e" opacity=".6"/>'+Array.from({length:9},(_,k)=>'<rect x="'+(20+k*45)+'" y="'+(300+(k%3)*25)+'" width="12" height="'+(240-(k%3)*25)+'" fill="#10230e" opacity=".55"/>').join(''),
+  desk:'<rect x="40" y="470" width="320" height="16" rx="4" fill="#000" opacity=".35"/><rect x="90" y="340" width="150" height="110" rx="10" fill="#fff" opacity=".35"/><rect x="250" y="390" width="70" height="80" rx="6" fill="#fff" opacity=".45"/><circle cx="300" cy="330" r="30" fill="#fff" opacity=".3"/>',
+  chart:'<polyline points="40,540 110,500 170,515 230,430 290,400 360,320" fill="none" stroke="#fff" stroke-width="8" opacity=".6" stroke-linejoin="round"/><path d="M40 540 L110 500 L170 515 L230 430 L290 400 L360 320 V800 H40z" fill="#fff" opacity=".14"/>',
+  sun:'<circle cx="200" cy="430" r="70" fill="#ffd27a" opacity=".85"/><rect x="0" y="440" width="400" height="360" fill="#1d2440" opacity=".55"/><g stroke="#ffd27a" stroke-width="4" opacity=".5"><line x1="150" y1="470" x2="250" y2="470"/><line x1="170" y1="495" x2="230" y2="495"/><line x1="185" y1="520" x2="215" y2="520"/></g>',
+  bowl:'<ellipse cx="200" cy="480" rx="140" ry="24" fill="#000" opacity=".3"/><path d="M70 410 H330 Q320 490 200 494 Q80 490 70 410z" fill="#fff" opacity=".45"/><path d="M150 380 q10 -25 0 -50 M200 380 q10 -25 0 -50 M250 380 q10 -25 0 -50" stroke="#fff" stroke-width="5" fill="none" opacity=".5"/>',
+  cat:'<ellipse cx="200" cy="520" rx="110" ry="60" fill="#000" opacity=".3"/><circle cx="200" cy="420" r="58" fill="#000" opacity=".34"/><path d="M152 386 L158 336 L188 370z M248 386 L242 336 L212 370z" fill="#000" opacity=".34"/>',
+  wave:Array.from({length:6},(_,k)=>'<path d="M0 '+(400+k*40)+' Q100 '+(375+k*40)+' 200 '+(400+k*40)+' T400 '+(400+k*40)+' V800 H0z" fill="#fff" opacity="'+(0.07+k*0.03).toFixed(2)+'"/>').join('')
+ }[v.k];
+ const vb=land==='v'?'0 0 400 800':land?'0 290 400 270':'0 300 400 300';
+ return '<svg class="art" viewBox="'+vb+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="'+g+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+v.c[0]+'"/><stop offset="1" stop-color="'+v.c[1]+'"/></linearGradient></defs><rect y="0" width="400" height="800" fill="url(#'+g+')"/>'+sh+'</svg>';
+}
+const thumb=(id,suf)=>'<div class="th">'+art(id,suf||'t')+'<span class="dur">'+esc(V[id].d)+'</span></div>';
+const F=()=>S[S.act];
+const cur=()=>F().feed[F().i];
+
+function renderWatch(){
+ const F=()=>S.L,id=F().feed[F().i],v=V[id];
+ $('art').innerHTML=art(id,'p');
+ $('ttl').textContent=v.t;
+ $('meta').textContent='조회수 '+v.vw+' · '+v.ago+'  #'+v.topic+(S.mode?' · '+MOOD[v.mood]+' 분위기':'');
+ $('cav').innerHTML=art(id,'a');
+ $('cname').textContent=v.ch;
+ $('csub').textContent='구독자 '+v.sbs+'명';
+ $('likes').textContent=(1+id.charCodeAt(0)%9)+'.'+(id.charCodeAt(0)%10)+'천';
+ $('time').textContent='0:38 / '+v.d;
+ const e=S.emo[id],pinned=S.pins.indexOf(id)>-1;
+ $('emoI').innerHTML=EMO[e===undefined?0:e][1];$('emoL').textContent=e===undefined?'감정 체크':EMO[e][0];$('emoC').classList.toggle('on',e!==undefined);
+ $('pinL').textContent=pinned?'고정됨':'추천 기준 고정';$('pinC').classList.toggle('on',pinned);
+ const nx=F().feed.slice(F().i+1,F().i+5);
+ $('upn').innerHTML=nx.length?nx.map((n,k)=>'<button class="up" data-j="'+(F().i+1+k)+'">'+thumb(n)+'<div><b>'+esc(V[n].t)+'</b><span>'+esc(V[n].ch)+' · 조회수 '+esc(V[n].vw)+'</span></div></button>').join(''):'<p class="meta">예시 목록의 마지막 영상이에요. 위의 ◀ 버튼으로 돌아갈 수 있어요.</p>';
+ $('upn').querySelectorAll('.up').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===F().i+1)go(1);else{F().i=j;F().seen.push(F().feed[j]);render();$('vWatch').scrollTop=0}});
+ $('brk').classList.toggle('show',S.brkOn);
+}
+function renderShorts(){
+ const f=S.Sh,id=f.feed[f.i],v=V[id],e=S.emo[id],pinned=S.pins.indexOf(id)>-1;
+ $('shArt').innerHTML=art(id,'v');
+ $('shCap').innerHTML='<div class="u"><span class="av">'+art(id,'a')+'</span>@'+esc(v.ch)+'<button class="sub">구독</button></div><div class="t">'+esc(v.t)+'</div><span class="tag">#'+esc(v.topic)+(S.mode?' · '+esc(MOOD[v.mood])+' 분위기':'')+'</span>';
+ $('shLikes').textContent=(2+id.charCodeAt(1)%7)+'.'+(id.charCodeAt(1)%10)+'만';
+ $('shEmoI').innerHTML=EMO[e===undefined?0:e][1];$('shEmoL').textContent=e===undefined?'감정 체크':EMO[e][0];$('shEmo').classList.toggle('on',e!==undefined);
+ $('shPinL').textContent=pinned?'고정됨':'고정';$('shPin').classList.toggle('on',pinned);
+}
+function render(){renderWatch();renderShorts()}
+function setMode(on){
+ S.mode=on;
+ $('scr').classList.toggle('mode',on);
+ $('state').classList.toggle('on',on);
+ $('stTxt').textContent=on?'켜짐':'꺼짐';
+ render();renderMe();renderWs();renderOpt();
+}
+function streak(){let n=0,m=null;for(let k=F().seen.length-1;k>=0;k--){const md=V[F().seen[k]].mood;if(m===null)m=md;if(md!==m)break;n++}return {n,m}}
+function go(d){
+ if(S.brkOn)return;
+ const ni=F().i+d;
+ if(ni<0||ni>=F().feed.length){toast(d>0?'예시 목록의 마지막 영상이에요.':'첫 영상이에요.');return}
+ if(d>0&&S.mode&&!F().brkDone){const s=streak();if(s.n>=3&&V[F().feed[ni]].mood===s.m){showBreak(s.m);return}}
+ F().i=ni;F().seen.push(cur());render();$('vWatch').scrollTop=0;
+}
+function showBreak(m){
+ S.brkOn=true;tab(S.act==='L'?'vWatch':'vShorts');
+ $('brkP').textContent='‘'+MOOD[m]+'’ 분위기의 영상을 3개 연속으로 보셨어요. 잠시 다른 분위기의 영상은 어떠신가요?';
+ $('chain').innerHTML=F().seen.slice(-3).map(id=>'<div class="th">'+art(id,'c')+'<i>'+esc(V[id].topic)+'</i></div>').join('');
+ $('brk').classList.add('show');
+}
+$('keep').onclick=()=>{S.brkOn=false;F().brkDone=true;$('brk').classList.remove('show');go(1)};
+$('swap').onclick=()=>{
+ S.brkOn=false;F().brkDone=true;
+ const rest=F().feed.slice(F().i+1);
+ F().feed=F().feed.slice(0,F().i+1).concat(rest.filter(id=>V[id].mood!=='cmp'),rest.filter(id=>V[id].mood==='cmp'));
+ F().swapped=true;$('brk').classList.remove('show');go(1);toast('다른 분위기의 영상부터 보여 드릴게요.');
+};
+
+function reason(id){
+ const v=V[id];
+ if(!S.mode)return {q:'비슷한 영상을 오래 시청하셔서 추천했어요.',s:'시청 시간, 좋아요, 반복 시청 기록을 바탕으로 추천했어요. ‘나’ 탭에서 감정 반영 모드를 켜면 더 구체적인 이유를 보여 드려요.',ref:null};
+ const sens=['강하게','보통','약하게'][S.sens];
+ const pin=S.pins.find(p=>V[p].mood===v.mood&&V[p].topic===v.topic)||S.pins.find(p=>V[p].mood===v.mood);
+ const blocked=Object.keys(S.emo).filter(k=>S.emo[k]>=2&&V[k].mood===v.mood);
+ if(pin)return {q:'고정한 영상과 '+(V[pin].topic===v.topic?'주제와 ':'')+'분위기가 비슷해서 추천했어요.',s:'고정 영상의 ‘'+MOOD[v.mood]+'’ 분위기를 기준으로 골랐어요. 추천 민감도: '+sens+'.',ref:pin};
+ if(F().swapped&&v.mood!=='cmp')return {q:'환기 카드에서 ‘다른 분위기 보기’를 선택하셔서 추천했어요.',s:'비슷한 분위기의 영상이 이어진 뒤 직접 고른 방향을 반영했어요.',ref:null};
+ if(blocked.length)return {q:'최근 본 영상과 주제가 비슷해서 추천했어요.',s:'‘'+EMO[S.emo[blocked[0]]][0]+'’로 표시한 영상의 시청 시간은 이 추천에 반영하지 않았어요. 고정한 영상과는 분위기가 달라요.',ref:null};
+ return {q:'최근 많이 본 주제('+v.topic+')와 비슷해서 추천했어요.',s:'고정한 영상과는 분위기가 달라요. 원하지 않으면 영상 오른쪽 감정 버튼으로 알려 주세요.',ref:null};
+}
+
+function openSheet(h){$('sheetIn').innerHTML=h;$('dim').classList.add('show');$('sheet').classList.add('show')}
+function closeSheet(){$('dim').classList.remove('show');$('sheet').classList.remove('show')}
+$('dim').onclick=closeSheet;
+function more(){
+ const id=cur(),pinned=S.pins.indexOf(id)>-1;
+ openSheet('<button class="mi">'+ic(IC.clock)+'나중에 볼 동영상에 저장</button><button class="mi">'+ic(IC.list)+'재생목록에 추가</button><button class="mi">'+ic(IC.share)+'공유</button>'+
+  '<button class="mi">'+ic(IC.flag)+'신고</button>'+
+  '<button class="mi hl" id="mWhy">'+ic(IC.info)+'<span class="sp">왜 이 영상이 추천됐나요?</span>'+ic(IC.chev)+'</button>');
+ $('mWhy').onclick=why;
+}
+function why(){
+ const r=reason(cur());
+ openSheet('<div class="why"><div class="wh">'+ic(IC.info)+'<span class="sp">추천 이유</span><button class="ib" id="wX" aria-label="닫기">'+ic(IC.x)+'</button></div><div class="wb">'+ic(IC.clap,'width:30px;height:30px')+'<div><div class="q">'+esc(r.q)+'</div><div class="s">'+esc(r.s)+'</div>'+
+  (r.ref?'<div class="ref">'+thumb(r.ref,'r')+'<div class="r"><b>'+esc(V[r.ref].t)+'</b>내 워크스페이스에 고정한 영상</div></div>':'')+'</div></div></div><button class="okb" id="wOk">확인</button>');
+ $('wX').onclick=closeSheet;$('wOk').onclick=closeSheet;
+}
+function pickEmo(k){
+ const id=cur();S.emo[id]=k;closeSheet();render();renderWs();renderOpt();
+ toast(k>=2?'‘'+EMO[k][0]+'’로 표시했어요. 이 영상을 오래 봤더라도 그 시청 시간은 비슷한 영상 추천에 쓰지 않아요.':k===0?'‘즐거웠어요’로 표시했어요. 비슷한 분위기의 영상을 추천에 반영할게요.':'‘그저 그랬어요’로 표시했어요. 비슷한 영상의 추천 비중을 높이지 않을게요.');
+}
+function togglePin(id){
+ const k=S.pins.indexOf(id);
+ if(k>-1){S.pins.splice(k,1);toast('추천 기준 영상에서 해제했어요.')}
+ else if(S.pins.length>=MAXP)toast('추천 기준 영상은 최대 '+MAXP+'개까지 고정할 수 있어요.');
+ else{S.pins.push(id);toast('추천 기준 영상으로 고정했어요. 이 영상의 주제와 분위기를 추천에 반영해요.')}
+ renderWs();render();
+}
+function emoSheet(){
+ const id=cur();
+ openSheet('<div class="intro"><h3>이 영상, 어떠셨나요?</h3><p>선택한 감정은 다음 추천에 반영돼요.</p></div>'+EMO.map((e,k)=>'<button class="mi'+(S.emo[id]===k?' hl':'')+'" data-e="'+k+'">'+ic(e[1])+e[0]+'</button>').join(''));
+ $('sheetIn').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>pickEmo(+b.dataset.e));
+}
+let tt;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+
+function renderMe(){
+ $('me').innerHTML='<div class="ph"><b>나</b><button class="ib" aria-label="설정">'+ic(IC.gear)+'</button></div>'+
+ '<div class="me"><span class="big">시</span><div><b>시연 사용자</b><span>@demo_user · 채널 보기 ›</span></div></div>'+
+ '<button class="row" id="rInc">'+ic(IC.incog)+'<div class="tx"><b>시크릿 모드 사용</b><span>시청 기록이 저장되지 않아요</span></div></button>'+
+ '<div class="row ft">'+ic(IC.heart)+'<div class="tx"><b>감정 반영 모드<span class="new">NEW</span></b><span>고정 영상과 감정 체크를 기준으로 추천해요</span></div><button class="tg" role="switch" aria-checked="'+S.mode+'" id="tgM" aria-label="감정 반영 모드"></button></div>'+
+ '<button class="row" id="rWs">'+ic(IC.pin)+'<div class="tx"><b>내 워크스페이스</b><span>추천 기준 영상 '+S.pins.length+'개</span></div>'+ic(IC.chev)+'</button>'+
+ '<button class="row" id="rOpt">'+ic(IC.gear)+'<div class="tx"><b>추천 설정</b><span>민감도 · 키워드 차단 · 리포트 · 휴식 알림</span></div>'+ic(IC.chev)+'</button>'+
+ '<button class="row">'+ic(IC.hist)+'<div class="tx"><b>기록</b></div></button><button class="row">'+ic(IC.list)+'<div class="tx"><b>재생목록</b></div></button><button class="row">'+ic(IC.clock)+'<div class="tx"><b>나중에 볼 동영상</b></div></button>';
+ $('tgM').onclick=()=>{const on=!S.mode;setMode(on);if(on)intro();else toast('감정 반영 모드를 껐어요. 기존 방식으로 추천해요.')};
+ $('rInc').onclick=()=>toast('시연에서는 감정 반영 모드만 작동해요.');
+ $('rWs').onclick=()=>tab('vWs');$('rOpt').onclick=()=>tab('vOpt');
+}
+function renderWs(){
+ const moods=[...new Set(S.pins.map(p=>MOOD[V[p].mood]))],topics=[...new Set(S.pins.map(p=>V[p].topic))],fb=Object.keys(S.emo);
+ $('ws').innerHTML='<div class="ph"><button class="ib" id="wsBack" aria-label="뒤로">'+ic(IC.back)+'</button><b>내 워크스페이스</b><button class="ib" id="wsGear" aria-label="추천 설정">'+ic(IC.gear)+'</button></div>'+
+ (S.mode?'':'<div class="box">감정 반영 모드가 꺼져 있어요. 고정한 영상은 저장되어 있지만 추천 기준으로 쓰이지 않아요. <button class="go" id="wsOn" style="margin-top:8px">나 탭에서 켜기</button></div>')+
+ '<div class="lbl">추천 기준 영상 ('+S.pins.length+'/'+MAXP+') '+ic(IC.help)+'</div>'+
+ '<div class="pins">'+S.pins.map(p=>'<div class="pin">'+art(p,'w')+'<span class="pt">'+esc(V[p].t)+'</span><span class="dur">'+esc(V[p].d)+'</span><button class="x" data-p="'+p+'" aria-label="고정 해제">'+ic(IC.pin)+'</button></div>').join('')+
+ (S.pins.length<MAXP?'<button class="add" id="addP">'+ic(IC.plus,'width:26px;height:26px')+'추가</button>':'')+'</div>'+
+ '<p class="hint2">핀을 누르면 해제돼요. 추가는 영상 더보기(⋮) → ‘추천 기준 영상으로 고정’에서 할 수 있어요.</p>'+
+ '<div class="lbl">고정한 영상에서 읽은 추천 기준</div>'+
+ (S.pins.length?'<div class="chips">'+moods.map(m=>'<span class="chip m">'+esc(m)+' 분위기</span>').join('')+topics.map(t=>'<span class="chip">#'+esc(t)+'</span>').join('')+'</div>':'<div class="box">고정한 영상이 없어요. 기존 시청 기록 기준으로 추천해요.</div>')+
+ '<div class="lbl">감정 체크 기록</div>'+
+ (fb.length?'<div class="log">'+fb.map(k=>'<div><b>'+esc(EMO[S.emo[k]][0])+'</b> · '+esc(V[k].t)+(S.emo[k]>=2?'<br>시청 시간을 유사 영상 추천 근거에서 제외함':'')+'</div>').join('')+'</div>':'<div class="box">아직 감정을 체크한 영상이 없어요.</div>');
+ $('ws').querySelectorAll('.x').forEach(b=>b.onclick=()=>togglePin(b.dataset.p));
+ if($('addP'))$('addP').onclick=()=>{tab('vWatch');setTimeout(more,150)};
+ if($('wsOn'))$('wsOn').onclick=()=>tab('vMe');
+ $('wsBack').onclick=()=>tab('vMe');$('wsGear').onclick=()=>tab('vOpt');
+}
+function renderOpt(){
+ const sel=['강하게','보통','약하게'];
+ const ec=[6,3,2,1];Object.values(S.emo).forEach(k=>ec[k]++);
+ const mc={calm:9,cmp:7,warm:3};S.L.seen.concat(S.Sh.seen).forEach(id=>mc[V[id].mood]++);
+ const em=Math.max(...ec),mm=Math.max(...Object.values(mc)),tot=Object.values(mc).reduce((a,b)=>a+b,0);
+ $('opt').innerHTML='<div class="ph"><button class="ib" id="opBack" aria-label="뒤로">'+ic(IC.back)+'</button><b>추천 설정</b></div>'+
+ '<div id="s1"><div class="lbl">추천 민감도 조절</div><div class="seg">'+sel.map((x,k)=>'<button class="'+(S.sens===k?'a':'')+'" data-s="'+k+'">'+x+'</button>').join('')+'</div><p class="hint2">고정 영상이 추천에 주는 영향: <b>'+sel[S.sens]+'</b>. '+['고정 영상과 비슷한 영상 위주로 추천해요.','고정 영상과 최근 시청 기록을 함께 반영해요.','고정 영상은 참고만 하고 폭넓게 추천해요.'][S.sens]+'</p></div>'+
+ '<div class="sec" id="s2"><div class="lbl">주제·키워드 차단</div><form class="kw" id="kwF"><input id="kwI" placeholder="예: 재테크, 다이어트" aria-label="차단할 키워드"><button>추가</button></form><div class="chips" style="margin-top:8px">'+(S.block.length?S.block.map((b,k)=>'<span class="chip">'+esc(b)+'<button data-b="'+k+'" aria-label="차단 해제">×</button></span>').join(''):'<span class="hint2" style="margin:0">차단한 키워드가 없어요.</span>')+'</div><p class="hint2">차단한 주제나 제목에 키워드가 들어간 영상은 다음 동영상에서 빠져요.</p></div>'+
+ '<div class="sec" id="s3"><div class="lbl">이번 주 시청/감정 리포트</div><div class="bars">'+EMO.map((e,k)=>'<div><span>'+e[0]+'</span><i style="width:'+(ec[k]/em*100).toFixed(0)+'%"'+(k>=2?'':' class="g"')+'></i><em>'+ec[k]+'</em></div>').join('')+'</div>'+
+ '<div class="bars" style="margin-top:12px">'+Object.keys(mc).map(m=>'<div><span>'+MOOD[m]+'</span><i class="g" style="width:'+(mc[m]/mm*100).toFixed(0)+'%"></i><em>'+Math.round(mc[m]/tot*100)+'%</em></div>').join('')+'</div>'+
+ '<p class="hint2">위: 감정 체크 횟수, 아래: 시청한 영상의 분위기 비중. ‘남과 비교하는’ 분위기가 '+Math.round(mc.cmp/tot*100)+'%로, 부담·불편 체크('+(ec[2]+ec[3])+'회)가 나온 영상과 겹치는지 확인할 수 있어요. 예시 수치에 시연 중 체크한 감정이 더해져요.</p></div>'+
+ '<div class="sec" id="s4"><div class="lbl">휴식 알림</div><div class="row" style="padding:0">'+ic(IC.bell)+'<div class="tx"><b>장시간 시청 시 알림</b><span>설정한 시간만큼 이어서 보면 알려 드려요</span></div><button class="tg" role="switch" aria-checked="'+S.rest+'" id="tgR" aria-label="휴식 알림"></button></div>'+
+ '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><select id="rI" aria-label="알림 간격">'+['30분','1시간','2시간'].map(x=>'<option'+(x===S.restInt?' selected':'')+'>'+x+'</option>').join('')+'</select><button class="go" id="rPv" style="margin:0">알림 미리 보기</button></div></div>';
+ $('opBack').onclick=()=>tab('vMe');
+ $('opt').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.sens=+b.dataset.s;renderOpt();toast('추천 민감도를 ‘'+sel[S.sens]+'’로 바꿨어요.')});
+ $('kwF').onsubmit=e=>{e.preventDefault();const w=$('kwI').value.trim();if(!w)return;S.block.push(w);applyBlock(w);renderOpt()};
+ $('opt').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{S.block.splice(+b.dataset.b,1);renderOpt();toast('차단을 해제했어요.')});
+ $('tgR').onclick=()=>{S.rest=!S.rest;renderOpt();toast(S.rest?'휴식 알림을 켰어요. '+S.restInt+'마다 알려 드려요.':'휴식 알림을 껐어요.')};
+ $('rI').onchange=e=>{S.restInt=e.target.value};
+ $('rPv').onclick=()=>{tab('vWatch');openSheet('<div class="intro" style="text-align:center"><div style="font-size:34px">☕</div><h3>'+S.restInt+'째 시청 중이에요</h3><p>잠깐 눈을 쉬고 스트레칭해 보는 건 어떨까요?</p><button class="redb" id="rOk" style="margin-top:14px">잠시 쉬기</button><button class="okb" id="rGo">계속 보기</button></div>');$('rOk').onclick=closeSheet;$('rGo').onclick=closeSheet};
+}
+function applyBlock(w){
+ const hit=id=>V[id].topic.includes(w)||V[id].t.includes(w);
+ let n=0;
+ [S.L,S.Sh].forEach(f=>{const b0=f.feed.length;f.feed=f.feed.slice(0,f.i+1).concat(f.feed.slice(f.i+1).filter(id=>!hit(id)));n+=b0-f.feed.length});
+ render();
+ toast('‘'+w+'’를 차단했어요.'+(n?' 다음 동영상에서 '+n+'개를 뺐어요.':' 지금 목록에는 해당 영상이 없어요.'));
+}
+function intro(){
+ openSheet('<div class="intro"><h3>감정 반영 모드가 켜졌어요</h3><p>이제 시청 시간만으로 취향을 판단하지 않아요.</p><ol>'+
+ [['내 워크스페이스','고정한 영상의 주제와 분위기를 추천 기준으로 삼아요.'],['세분화된 감정 체크 버튼','부담·불편을 표시한 영상의 시청 시간은 추천 근거로 쓰지 않아요.'],['추천 이유 확인','더보기 메뉴에서 왜 추천됐는지 알려 드려요.'],['반복 추천 브레이크','비슷한 분위기가 이어지면 방향을 직접 고를 수 있어요.']].map((x,k)=>'<li><span class="n">'+(k+1)+'</span><span><b>'+x[0]+'</b>'+x[1]+'</span></li>').join('')+
+ '</ol><button class="redb" id="iGo">영상 보러 가기</button></div>');
+ $('iGo').onclick=()=>{tab('vWatch');pulseEmo()};
+}
+function pulseEmo(){const e=$(S.act==='L'?'emoC':'shEmo');e.classList.remove('pulse');void e.offsetWidth;e.classList.add('pulse')}
+function tab(t){
+ if(!$(t)){toast('시연에서는 홈과 나 탭만 작동해요.');return}
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('act',v.id===t));
+ if(t==='vWatch')S.act='L';if(t==='vShorts')S.act='Sh';
+ $('scr').classList.toggle('dark',t==='vShorts');
+ const nt=t==='vWatch'||t==='vShorts'?t:'vMe';
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('act',b.dataset.tab===nt));
+ closeSheet();
+}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('prevB').onclick=()=>go(-1);$('nextB').onclick=()=>go(1);$('moreB').onclick=more;
+$('shUp').onclick=()=>go(-1);$('shDn').onclick=()=>go(1);$('shMore').onclick=more;
+$('emoC').onclick=emoSheet;$('shEmo').onclick=emoSheet;
+$('pinC').onclick=()=>togglePin(cur());$('shPin').onclick=()=>togglePin(cur());
+$('shLike').onclick=()=>toast('좋아요를 눌렀어요.');
+{const sv=$('vShorts');let y0=null,wl=0;
+ sv.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY});
+ sv.addEventListener('pointerup',e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;if(Math.abs(d)>40)go(d<0?1:-1)});
+ sv.addEventListener('wheel',e=>{e.preventDefault();const n=Date.now();if(n-wl<600||Math.abs(e.deltaY)<20)return;wl=n;go(e.deltaY>0?1:-1)},{passive:false});}
+
+const needMode=()=>{if(S.mode)return true;tab('vMe');const t=$('tgM');t.classList.add('hint');setTimeout(()=>t.classList.remove('hint'),2800);toast('먼저 ‘나’ 탭에서 감정 반영 모드를 켜 주세요.');return false};
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+ const g=b.dataset.go;
+ if(g==='sh'){tab('vShorts');if(S.mode)pulseEmo();else toast('‘나’ 탭에서 감정 반영 모드를 켜면 Shorts에도 기능이 나타나요.');return}
+ if(!needMode())return;
+ if(g==='1')tab('vWs');
+ if(g==='2'){tab('vWatch');$('vWatch').scrollTop=0;pulseEmo();setTimeout(emoSheet,350)}
+ if(g==='3'){tab('vWatch');setTimeout(why,150)}
+ if(g==='4'){tab('vWatch');S.brkOn=false;S.L=fd(BASE,'a');S.L.i=3;S.L.seen=['a','b','c','d'];render();setTimeout(()=>go(1),250)}
+});
+$('reset').onclick=()=>{S=init();setMode(false);tab('vWatch');toast('처음 상태로 되돌렸어요.')};
+document.addEventListener('keydown',e=>{if(!($('vWatch').classList.contains('act')||$('vShorts').classList.contains('act'))||$('sheet').classList.contains('show')||e.target.tagName==='INPUT')return;if(e.key==='ArrowDown'){e.preventDefault();go(1)}if(e.key==='ArrowUp'){e.preventDefault();go(-1)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+
+setMode(false);
+}
+</script>
+</body>
+</html>
